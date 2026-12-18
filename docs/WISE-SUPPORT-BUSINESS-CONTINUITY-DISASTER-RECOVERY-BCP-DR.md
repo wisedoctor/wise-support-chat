@@ -574,3 +574,11 @@ The operator reports that the Website Inbox Allowed Domains setting has now been
 The Pre Chat Form is enabled. Its prompt is "Share your queries or comments here." The available standard fields are emailAddress (email), fullName (text) and phoneNumber (text). In the screenshot, the toggles appear off for all three fields; the email Required checkbox appears checked while the field toggle appears off. Confirm the actual widget preview before relying on collection of these values. No changes were made.
 
 The standard fields do not provide a patient-versus-partner selector. For a shared inbox, distinguish source/persona using supported Chatwoot widget custom attributes or page-specific widget configuration and verify the resulting conversation metadata. Confirm exact patient and partner page hostnames: an apex-domain allow-list entry may not cover separate subdomains automatically. The public website token is suitable for browser embedding; the identity-validation secret is not.
+
+## 24. Widget preview limitation and patient-portal workstream boundary — 2026-12-18
+
+The Chatwoot inbox Settings-page Preview was confirmed by the operator to be a static/mock preview; its "Start Conversation" control does not initiate an interactive conversation. It is not end-to-end widget evidence. A real SDK embed on an allowed first-party page is required for functional widget testing.
+
+The operator has asked to stop low-level Chatwoot widget configuration investigation for now and document the findings. Do not continue modifying inbox settings as part of the current task.
+
+The active product work returns to the WISE Health patient portal. The core portal owns patient-facing navigation and the Help & Support journey; Chatwoot remains a support provider/backend integration, not the patient-facing product identity. Keep only the planned support placeholder/hook until the patient-portal journey is ready for the separately sequenced live widget integration. The public Help & Support route is `/support`, distinct from the staff Chatwoot portal hostname `support.wisehealth.in`.
