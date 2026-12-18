@@ -470,3 +470,20 @@ Recovery gate update:
 The HEAD request's `Content-Length: 0` reflects the request method and is not interpreted as a blank page; response headers and the Chatwoot session cookie were present.
 
 Continue to keep PostgreSQL and Redis private on loopback. Public ingress is limited to web ports 80/443. No Telegram webhook or bot identity was changed. This remains an ingress milestone, not full business-service restoration.
+
+
+---
+
+## 16. DNS authority and safer TLS cutover sequence (2026-12-18)
+
+The operator's external DNS lookup confirmed that `wisehealth.in` is delegated to Vercel DNS (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). The current `support.wisehealth.in` A record still resolves to the former OCI public address `140.245.237.47`; the AWS recovery host is `13.232.143.4`.
+
+The DNS control plane for the cutover is therefore Vercel DNS.
+
+To avoid directing canonical-hostname users to AWS before HTTPS is ready, the planned sequence is:
+1. Obtain a trusted certificate using DNS-01 validation while leaving the current A record unchanged.
+2. Configure Nginx TLS on AWS and validate it against the AWS IP using an explicit hostname resolution override.
+3. Only after successful HTTPS validation, change the Vercel DNS A record for `support.wisehealth.in` to `13.232.143.4`.
+4. Validate DNS propagation, canonical HTTPS, browser login and business workflows.
+
+This is a planned sequence, not yet executed. No DNS record or Telegram webhook was changed at this checkpoint.
