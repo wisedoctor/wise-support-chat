@@ -1892,3 +1892,36 @@ Using the recovered immutable image `ghcr.io/wisedoctor/wise-support-chat:sha-fc
 The AWS runtime is now functioning internally, but it is not yet a quick, automated OCI redeployment package. The current AWS implementation uses direct `ctr` commands and host-network namespace sharing. Before the next provider move, standardise and test a parameterised deployment bundle (preferably a documented Compose or equivalent service definition), secret provisioning, persistent paths/ownership, Nginx/TLS templates, firewall rules, health checks and backup/restore scripts on a clean OCI VM.
 
 Do not claim one-command lift-and-shift readiness until that clean-host rehearsal passes. Continue to keep environment facts here and reusable business/operational procedures in the BCP/DR document.
+
+
+---
+
+# 47. AWS recovery — Nginx reverse proxy installed and locally verified (2026-12-18)
+
+The AWS recovery host now has Nginx installed and enabled as a system service.
+
+Verified environment:
+- Ubuntu package: Nginx `1.24.0-2ubuntu7.23`.
+- `nginx.service`: active (running), enabled at boot.
+- Dedicated site: `/etc/nginx/sites-available/support.wisehealth.in`, enabled through `/etc/nginx/sites-enabled/support.wisehealth.in`.
+- Default Nginx site disabled.
+- Dedicated WebSocket map: `/etc/nginx/conf.d/wise-chatwoot-websocket.conf`.
+- HTTP virtual host: `support.wisehealth.in`, listening on TCP 80.
+- Upstream: `http://127.0.0.1:3000` (Chatwoot web).
+- Proxy preserves Host, client IP and forwarded protocol; WebSocket upgrade headers are configured; request body limit is 100 MB; proxy buffering is disabled and long-lived read/send timeouts are configured.
+
+Validation evidence:
+- `sudo nginx -t`: syntax OK and configuration test successful.
+- Local request with Host header to `http://127.0.0.1/` returned `HTTP/1.1 200 OK`.
+- Response contained Chatwoot HTML/assets and a Chatwoot session cookie, proving the Nginx-to-Rails reverse-proxy path rather than a default static page.
+
+Business/operational significance:
+- The AWS host now has the intended HTTP web gateway between the public hostname and the private Chatwoot Rails listener.
+- Chatwoot is not yet publicly available at the canonical hostname.
+- DNS still resolves `support.wisehealth.in` to the former OCI address `140.245.237.47`; AWS recovery public address is `13.232.143.4`.
+- Nginx is listening on port 80, but cloud security-group ingress remains SSH-only at this checkpoint.
+- Trusted TLS certificate issuance, public HTTP/HTTPS ingress, DNS cutover, browser/agent validation, WebSocket E2E, object-storage/attachment validation and channel E2E remain pending.
+- PostgreSQL remains loopback-only on `127.0.0.1:5432`; Redis remains loopback-only on `127.0.0.1:6379`. Neither is to be opened publicly.
+- No Telegram webhook or bot configuration was changed. In particular, the existing `@wescura_support_bot` and rehearsal `@wise_chatwoot_poc_bot` remain separate.
+
+This is a verified reverse-proxy milestone, not public-service restoration or production-readiness approval.
