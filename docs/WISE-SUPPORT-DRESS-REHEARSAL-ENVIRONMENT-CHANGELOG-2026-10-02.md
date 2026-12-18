@@ -2013,3 +2013,12 @@ Observed:
 This confirms that AWS Nginx and the Chatwoot Rails application served a non-empty HTML response over trusted HTTPS. This is stronger evidence than the preceding HEAD-only test, but it does not yet establish interactive browser login, JavaScript asset loading, ActionCable/WebSocket, agent workflows or channel E2E.
 
 Canonical DNS remains pointed at OCI `140.245.237.47`; no DNS cutover or Telegram webhook change has been made.
+
+
+## 52. AWS Chatwoot login page reached in browser — 2026-12-18
+
+The operator added a temporary Windows hosts-file override mapping `support.wisehealth.in` to AWS `13.232.143.4`, flushed the Windows DNS resolver cache from an elevated PowerShell session, and opened `https://support.wisehealth.in` in Chrome.
+
+The browser displayed the Chatwoot login screen without a reported certificate/security warning. This confirms browser-level hostname resolution to the AWS recovery host, trusted HTTPS presentation and delivery of the Chatwoot login interface.
+
+The hosts-file override is local to the operator's Windows machine and does not change public Vercel DNS. The canonical public A record remains pointed at OCI `140.245.237.47`. Agent authentication, dashboard access, JavaScript/runtime behaviour, ActionCable/WebSocket, inbox operations, object storage/attachments and channel E2E remain to be tested. No Telegram bot or webhook configuration was changed.
