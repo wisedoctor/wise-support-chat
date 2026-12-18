@@ -47,6 +47,19 @@ See [`docs/WISE_SUPPORT_CURRENT_ENVIRONMENT_AND_MAINTENANCE_RUNBOOK.md`](docs/WI
 
 The runbook explicitly separates the **WISE Support abstraction** from its current Chatwoot/Telegram implementation so that future channel/provider changes do not change the underlying architecture.
 
+### AWS recovery instance stop/start runbook
+
+See [`docs/WISE_SUPPORT_AWS_RECOVERY_INSTANCE_STOP_START_RUNBOOK.md`](docs/WISE_SUPPORT_AWS_RECOVERY_INSTANCE_STOP_START_RUNBOOK.md) for the AWS-hosted recovery instance lifecycle procedure, including:
+
+- controlled EC2 stop/start for idle cost reduction;
+- EBS retention and public-IP change considerations;
+- pre-stop safeguards and graceful OS shutdown;
+- post-start infrastructure and application health checks;
+- DNS/TLS and Telegram change boundaries;
+- rehearsal status and outstanding Support acceptance gates.
+
+This is an operational lifecycle rehearsal and does not, by itself, establish production readiness.
+
 ## Upstream project
 
 This repository is based on the open-source Chatwoot project. The upstream project remains the reference for the underlying Chatwoot platform and its general documentation.
