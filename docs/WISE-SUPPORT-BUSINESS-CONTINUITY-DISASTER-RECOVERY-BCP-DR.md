@@ -565,3 +565,12 @@ The restored `WISE Health™ Support` website inbox was inspected in the AWS Cha
 - The operator's agent presence is displayed as available.
 
 No settings were modified. Before rollout, restrict Allowed Domains to the exact approved embedding hostnames (including any patient/partner subdomains actually used). Do not enable identity validation until a trusted backend integration securely signs user identity tokens; the inbox secret must never be exposed to browser JavaScript. File-picker availability does not prove attachment storage or delivery; those remain acceptance tests. The visible available-agent state does not yet prove ActionCable presence or live assignment behaviour.
+
+
+## 23. Website widget domain restriction and pre-chat form reviewed — 2026-12-18
+
+The operator reports that the Website Inbox Allowed Domains setting has now been restricted to `wisehealth.in` (operator-confirmed; the latest screenshot shows the Pre Chat Form tab, not the saved Allowed Domains value).
+
+The Pre Chat Form is enabled. Its prompt is "Share your queries or comments here." The available standard fields are emailAddress (email), fullName (text) and phoneNumber (text). In the screenshot, the toggles appear off for all three fields; the email Required checkbox appears checked while the field toggle appears off. Confirm the actual widget preview before relying on collection of these values. No changes were made.
+
+The standard fields do not provide a patient-versus-partner selector. For a shared inbox, distinguish source/persona using supported Chatwoot widget custom attributes or page-specific widget configuration and verify the resulting conversation metadata. Confirm exact patient and partner page hostnames: an apex-domain allow-list entry may not cover separate subdomains automatically. The public website token is suitable for browser embedding; the identity-validation secret is not.
