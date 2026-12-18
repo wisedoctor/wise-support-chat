@@ -1699,3 +1699,96 @@ Required regression order:
 7. rollback readiness.
 
 No production-safe or pilot-ready conclusion is recorded until the OCI runtime result is captured.
+
+
+---
+
+# 45. OCI recovery and AWS-hosted restoration checkpoint — 2026-12-18
+
+This section records the recovery work after the original OCI VM became intermittently inaccessible and the decision was made to restore the existing Chatwoot instance on a temporary AWS EC2 recovery host. This is an in-progress recovery record, not a declaration that the service is restored.
+
+## Recovery source preservation
+
+- Original OCI boot-volume filesystem was mounted read-only for recovery inspection.
+- Original PostgreSQL and Redis data directories were copied to working recovery copies; the original source remains untouched.
+- Original OCI VM: `wise-support-chat-oci-validation`, public IP historically `140.245.237.47`.
+- Temporary AWS recovery VM: `wise-support-chat-recovery-02`, Ubuntu 24.04 x86_64, EC2 `t3.medium`, 4 GiB RAM, public IP `13.232.143.4`.
+- AWS inbound security group is SSH-only; PostgreSQL and Redis must not be exposed publicly.
+- The original OCI VM is a low-memory recovery environment (approximately 0.5 GiB usable RAM observed on the recovery instance). SSH TCP connectivity succeeded while SSH banner exchange was intermittently delayed/timed out. Avoid expensive scans/package operations on this host.
+
+## Recovered immutable runtime and data
+
+- Original PostgreSQL image: `pgvector/pgvector:pg16`, PostgreSQL 16.15, pgvector 0.8.6.
+- Original Redis image: `redis:7-alpine`, Redis 7.4.11.
+- Original final Chatwoot image: `ghcr.io/wisedoctor/wise-support-chat@sha256:fc11023a6f146ca475bd003a2071d6dc54f0dbaa2d3c868c792e8f1acad3df19`.
+- The Chatwoot image archive was reconstructed from the original OCI containerd content store, transferred to AWS and SHA-256 verified before import.
+- The PostgreSQL working copy completed automatic crash recovery and became ready for connections. The recovered `chatwoot_production` database contains 105 public tables; key Chatwoot tables and baseline records were verified.
+- The Redis working copy loaded its RDB/AOF state and returned `PONG`; current keyspace observation was 167 live keys.
+- PostgreSQL and Redis are running as containerd tasks on AWS. Pristine copies remain separate from the active working copies.
+
+## Original runtime configuration recovered
+
+- Final WEB and WORKER containers used the same immutable Chatwoot image.
+- WEB command: `bundle exec rails server -b 0.0.0.0 -p 3000`.
+- WORKER command: `bundle exec sidekiq -C config/sidekiq.yml`.
+- Both use `/app` as working directory and `RAILS_ENV=production`.
+- Original WEB host binding was `127.0.0.1:3000`; no public application port was intended.
+- Original Nginx virtual host: `support.wisehealth.in`, TLS termination on 443, proxy upstream `http://127.0.0.1:3000`, forwarding Host/client/protocol headers and WebSocket upgrade headers.
+- Original Let's Encrypt live certificate symlinks and archive files were present on the recovered filesystem. The private key is sensitive; do not copy it into Git, logs or chat. Prefer issuing a fresh certificate on AWS during cutover.
+- Original Docker network: `wise-support-net`, bridge subnet `172.18.0.0/16`, gateway `172.18.0.1`; original service endpoints were PostgreSQL `.2`, Redis `.3`, WEB `.4`, and final WORKER `.6`. Docker embedded DNS was enabled on this user-defined bridge.
+- Original WEB/WORKER container metadata reported no Docker-managed mounts.
+
+## Object storage configuration
+
+The original runtime uses OCI Object Storage through the S3-compatible Active Storage service:
+
+- `ACTIVE_STORAGE_SERVICE=s3_compatible`
+- endpoint in OCI region `ap-hyderabad-1`
+- bucket `oracle-oci-bucket-chatwoot-wisehealth`
+- path-style access enabled
+- frontend URL `https://support.wisehealth.in`
+
+The original environment file was extracted without printing values, transferred OCI → Windows → AWS, and installed on AWS as `/etc/wise-chatwoot.env` with owner `root:root`, mode `0600`. It contains production secrets and must never be pasted into chat, committed, or displayed. Credentials previously exposed during troubleshooting should be rotated before public reactivation.
+
+## Volume inventory finding
+
+The original Docker volumes directory contained:
+- `wise-support-postgres-data` — production PostgreSQL data; recovered.
+- `wise-support-redis-data` — production Redis data; recovered.
+- one anonymous volume mounted by the unrelated `wizardly_greider` PostgreSQL test container; its `_data` directory was empty.
+
+No separate named Chatwoot upload volume was found. The configured OCI S3-compatible bucket is the intended Active Storage backend. The original Docker `metadata.db` was not SQLite; no attempt was made to modify or repair it.
+
+## AWS containerd networking finding — in progress
+
+The AWS recovery host uses containerd directly rather than Docker Engine/Compose. The current PostgreSQL and Redis tasks each run in their own network namespace, distinct from the host:
+
+- host PID 1: `net:[4026531833]`
+- PostgreSQL task PID 5899: `net:[4026532223]`
+- Redis task PID 6914: `net:[4026532289]`
+
+Consequently, neither service is listening on the AWS host's loopback namespace; checking host sockets on 5432/6379 returned no listeners. The tasks are running, but this does not by itself prove Chatwoot can reach them.
+
+The installed `ctr run` supports `--net-host` and `--with-ns`. No networking topology change has yet been applied. Before restarting either data service, choose and document a controlled networking arrangement that keeps PostgreSQL and Redis bound to loopback or otherwise private. Do not expose 5432/6379 to the internet. Do not assume Docker bridge DNS or service-name resolution exists under this standalone containerd setup.
+
+## Current recovery status at this checkpoint
+
+- PostgreSQL: recovered and running on AWS working copy.
+- Redis: recovered and running on AWS working copy.
+- Exact final Chatwoot image: imported and runtime smoke-tested (Ruby 3.4.4, Bundler 2.5.16, Rails 7.2.3.1).
+- Original WEB/WORKER configuration: inspected.
+- Environment file: transferred and secured on AWS.
+- Nginx virtual host and original TLS lineage: inspected.
+- Chatwoot WEB/WORKER: **not yet started**.
+- AWS Nginx/HTTPS and DNS cutover: **not yet configured**.
+- Functional login, inbox, attachment, Telegram and browser E2E: **not yet revalidated after recovery**.
+
+## Recovery operating rules
+
+1. Keep the original OCI source filesystem read-only.
+2. Keep pristine AWS data copies untouched; operate only on designated working copies.
+3. Verify before every state-changing command; one controlled change at a time.
+4. Keep AWS inbound access restricted; never publish database/cache ports.
+5. Do not mix or change the two Telegram bot identities/webhooks during infrastructure recovery.
+6. Do not claim restoration until local HTTP, public HTTPS, login, database persistence, object-storage attachment access and required integration checks have been validated.
+7. Continue this log at each meaningful environment checkpoint. Keep functional smoke/E2E evidence distinct from environment setup facts.
