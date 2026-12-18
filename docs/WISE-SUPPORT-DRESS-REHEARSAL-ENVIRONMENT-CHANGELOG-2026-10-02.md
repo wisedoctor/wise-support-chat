@@ -1925,3 +1925,36 @@ Business/operational significance:
 - No Telegram webhook or bot configuration was changed. In particular, the existing `@wescura_support_bot` and rehearsal `@wise_chatwoot_poc_bot` remain separate.
 
 This is a verified reverse-proxy milestone, not public-service restoration or production-readiness approval.
+
+
+---
+
+# 48. AWS recovery — public HTTP ingress verified from external client (2026-12-18)
+
+After adding inbound TCP 80 (HTTP) and TCP 443 (HTTPS) rules to the AWS recovery instance security group, an external test was performed from the Windows operator workstation:
+
+```
+curl.exe -I --connect-timeout 10 -H "Host: support.wisehealth.in" http://13.232.143.4/
+```
+
+Observed:
+- `HTTP/1.1 200 OK`
+- `Server: nginx/1.24.0 (Ubuntu)`
+- Chatwoot response headers, asset preload links and session cookie present.
+
+The request used the AWS public IP and an explicit Host header. Since `curl -I` issues a HEAD request, the reported `Content-Length: 0` is not evidence of an empty application page; the response headers and session cookie establish that the application handled the request.
+
+Verified path:
+```
+External workstation / Internet
+  → AWS public IP 13.232.143.4 :80
+  → AWS Nginx
+  → Chatwoot Rails 127.0.0.1:3000
+  → HTTP 200
+```
+
+Business significance: the AWS recovery host is now externally reachable over HTTP through the intended reverse proxy. This proves public network ingress and application response, but does not yet provide the canonical hostname or secure HTTPS experience.
+
+DNS remains unchanged and resolves `support.wisehealth.in` to the former OCI IP `140.245.237.47`. The next ingress phase must coordinate DNS and trusted certificate issuance. Do not claim user-facing restoration until the canonical hostname resolves to AWS and trusted HTTPS/browser validation succeeds.
+
+Security boundary: public TCP 80/443 are authorised at the AWS security group; PostgreSQL 5432 and Redis 6379 remain loopback-only and must not be opened. No Telegram bot/webhook changes were made.
