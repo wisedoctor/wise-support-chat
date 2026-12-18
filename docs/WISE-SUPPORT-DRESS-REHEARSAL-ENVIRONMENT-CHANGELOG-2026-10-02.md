@@ -1976,3 +1976,23 @@ Operational decision:
 - After certificate installation and AWS HTTPS validation, coordinate the A-record cutover to `13.232.143.4`.
 
 This sequence reduces the risk of directing users to the recovery host before trusted HTTPS is ready. The DNS record and public user traffic remain on OCI at this checkpoint. No DNS records, certificates or Telegram webhooks were changed by this lookup.
+
+
+## 50. AWS trusted HTTPS ingress validated — 2026-12-18
+
+A Let's Encrypt certificate was issued successfully for `support.wisehealth.in` using the manual DNS-01 challenge. The challenge TXT record was published in Vercel DNS and independently observed through Cloudflare (1.1.1.1) and Google (8.8.8.8) public resolvers before validation completed.
+
+Certificate files on AWS:
+- Full chain: `/etc/letsencrypt/live/support.wisehealth.in/fullchain.pem`
+- Private key: `/etc/letsencrypt/live/support.wisehealth.in/privkey.pem`
+- Reported expiry: 2027-03-18
+
+Nginx was configured with a separate TLS virtual host on TCP 443, retaining the existing HTTP virtual host and the Chatwoot reverse-proxy/WebSocket headers. `sudo nginx -t` passed and Nginx was reloaded successfully.
+
+An external Windows workstation then tested the AWS endpoint directly using curl's `--resolve` option, mapping `support.wisehealth.in:443` to `13.232.143.4` without changing public DNS. The HTTPS request completed without a Schannel certificate-trust/hostname error and returned `HTTP/1.1 200 OK` from Nginx with Chatwoot response headers, asset preload links and a session cookie. The request used HEAD; its `Content-Length: 0` is expected and does not indicate an empty application page.
+
+Important limitations and remaining work:
+- Vercel's canonical A record remains pointed at OCI `140.245.237.47`; AWS is `13.232.143.4`.
+- Certificate issuance used Certbot manual DNS mode; automatic renewal is not configured. A renewal procedure or DNS-provider automation must be established before expiry.
+- Direct AWS HTTPS ingress is verified; canonical DNS cutover, browser login, ActionCable/WebSocket E2E, object-storage/attachment checks, channel E2E, reboot persistence, backup and monitoring checks remain pending.
+- No Telegram bot or webhook configuration was changed.
