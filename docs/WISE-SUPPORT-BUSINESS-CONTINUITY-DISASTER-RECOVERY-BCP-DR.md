@@ -525,3 +525,15 @@ Browser validation was performed from the operator's Windows workstation using a
 This verifies browser-level access to the AWS Chatwoot login page over the canonical hostname and trusted HTTPS. It does not yet prove successful agent authentication or post-login workflows.
 
 The hosts-file change is local only. Public Vercel DNS remains pointed at OCI `140.245.237.47`; public cutover is pending. No Telegram bot identity or webhook ownership was changed. Continue with controlled agent login and functional acceptance before any DNS change.
+
+
+## 20. Existing Chatwoot agent login and restored data verified — 2026-12-18
+
+The operator retrieved the existing Chatwoot login identity from the restored database via a read-only Rails query, then successfully signed in to the AWS-recovered Chatwoot portal using the existing credentials. The operator confirmed that the portal opened with the old data intact.
+
+This verifies:
+- Existing user identity and account authentication on the AWS recovery host.
+- Successful browser login over the trusted HTTPS endpoint.
+- Restored application/database state is accessible through the Chatwoot UI, with historical data reported intact by the operator.
+
+This is a strong business-acceptance milestone, not a complete restoration sign-off. Continue validating inboxes, conversation/message history, assignment and live updates, website live chat, attachments/object storage, and each messaging channel. Public DNS remains on OCI `140.245.237.47`; the AWS test used a local Windows hosts-file override to `13.232.143.4`. Keep the override in place through remaining AWS validation. No Telegram bot or webhook configuration was changed.
