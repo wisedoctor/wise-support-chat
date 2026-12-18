@@ -2070,3 +2070,21 @@ Operational interpretation:
 - Agent availability is a UI observation; real-time presence/ActionCable and assignment behaviour still require functional tests.
 
 The website inbox remains a candidate shared entry point for patient and partner support. Capture visitor persona/source and assess whether shared routing is appropriate before making configuration changes.
+
+
+## 56. Website inbox domain restriction and pre-chat form inspected — 2026-12-18
+
+The operator confirmed that the Website Inbox Allowed Domains configuration has been restricted to `wisehealth.in`. This replaces the previously observed blank/all-domains-allowed state. The exact saved value was not independently re-opened in the latest screenshot, so record this as operator-confirmed.
+
+The Pre Chat Form screenshot shows:
+- Pre-chat form enabled.
+- Introductory prompt: "Share your queries or comments here."
+- Available standard fields: `emailAddress` (email), `fullName` (text), and `phoneNumber` (text).
+- The visible field toggles appear off for all three fields in the screenshot; the email Required checkbox appears checked but the field itself appears disabled. Confirm actual preview behaviour before relying on collection of any field.
+- No patient/partner persona field is shown among these standard fields.
+
+No pre-chat form changes were made during inspection.
+
+Design note: the existing standard pre-chat fields can collect basic contact information, but do not by themselves distinguish patient from partner. Prefer passing a trusted source/persona marker from the relevant first-party page using supported Chatwoot widget custom attributes or separate page-specific widget configuration, then verify that the attribute appears on the conversation. Do not assume a visitor-supplied free-text value is authenticated identity. Keep the existing widget token public; never expose the separate identity-validation secret.
+
+The operator's intended support entry points are the dedicated patient and partner support experiences under the WISE Health website. Confirm the exact hostnames used by both before treating the Allowed Domains restriction as complete; an apex-domain entry may not automatically cover distinct subdomains in every configuration.
