@@ -537,3 +537,17 @@ This verifies:
 - Restored application/database state is accessible through the Chatwoot UI, with historical data reported intact by the operator.
 
 This is a strong business-acceptance milestone, not a complete restoration sign-off. Continue validating inboxes, conversation/message history, assignment and live updates, website live chat, attachments/object storage, and each messaging channel. Public DNS remains on OCI `140.245.237.47`; the AWS test used a local Windows hosts-file override to `13.232.143.4`. Keep the override in place through remaining AWS validation. No Telegram bot or webhook configuration was changed.
+
+
+## 21. Restored inbox inventory confirmed — 2026-12-18
+
+The operator confirmed that the AWS-recovered Chatwoot UI shows all three pre-existing inboxes and their prior information:
+- `WISE Health Email Support` — Email (`wisehealth.ops@gmail.com`).
+- `WISE Health™ Support` — Website (`https://wisehealth.in`).
+- `Wise_chatwoot_poc_bot` — Telegram (`@wise_chatwoot_poc_bot`).
+
+The website inbox may be reused for the dedicated `wisehealth.in/support` page's patient and partner chat experiences if a shared queue is intended. Capture the visitor's persona/source (for example, patient vs partner) in pre-chat fields or conversation attributes. If distinct routing, permissions, SLAs or reporting are required, assess separate website inboxes. Do not assume a shared inbox provides tenant or persona isolation.
+
+The Telegram inbox shown is the rehearsal bot `@wise_chatwoot_poc_bot`; it is not the separate existing WISE Support bot `@wescura_support_bot`. Keep both identities and webhook ownership separate.
+
+The screenshot/UI inventory verifies that inbox configuration is visible after restoration; individual channel operation, widget behaviour, email delivery, Telegram E2E, attachments/object storage and live updates remain to be tested. DNS cutover remains pending.
