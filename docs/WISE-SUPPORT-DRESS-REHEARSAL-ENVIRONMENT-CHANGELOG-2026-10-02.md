@@ -2045,3 +2045,28 @@ The operator confirmed that the previous information/data is intact. The website
 Important bot distinction: the Telegram inbox visible here is the rehearsal bot `@wise_chatwoot_poc_bot`, not the existing WISE Support bot `@wescura_support_bot`. Do not mix their tokens, inboxes or webhook ownership.
 
 This inventory confirms UI visibility, not yet functional acceptance of each channel. Continue with conversation/message history inspection, live updates, website widget validation, email and Telegram channel tests, attachments and object storage. Public DNS remains pointed at OCI; the AWS browser session uses a local hosts-file override.
+
+
+## 55. Existing website inbox configuration inspected — 2026-12-18
+
+The operator inspected the restored `WISE Health™ Support` website inbox settings in the AWS Chatwoot UI. The screenshots show:
+- Website domain configured as `https://wisehealth.in`.
+- Widget colour `#3EDB3F`.
+- File picker, emoji picker and end-conversation control enabled.
+- Channel greeting enabled with an existing WISE Health support welcome message.
+- Email collection enabled.
+- Conversation continuity via email enabled.
+- Messages after conversation resolution enabled.
+- Identity validation requirement disabled.
+- Allowed Domains field blank; the UI states that blank allows all domains and is not recommended for production.
+- The operator's agent presence is shown as available in the UI.
+
+No settings were changed during this inspection.
+
+Operational interpretation:
+- The blank Allowed Domains setting should be restricted to the actual approved embedding origins before public rollout. Confirm whether patient and partner support pages are on the same host or additional subdomains, then allow only those exact required domains.
+- Keep identity validation disabled for a public anonymous widget unless/until a trusted backend issues and signs Chatwoot identity tokens. Never expose the inbox identity-validation secret in browser code.
+- Existing file-picker configuration is visible, but attachment upload/download and object-storage operation remain unverified.
+- Agent availability is a UI observation; real-time presence/ActionCable and assignment behaviour still require functional tests.
+
+The website inbox remains a candidate shared entry point for patient and partner support. Capture visitor persona/source and assess whether shared routing is appropriate before making configuration changes.
