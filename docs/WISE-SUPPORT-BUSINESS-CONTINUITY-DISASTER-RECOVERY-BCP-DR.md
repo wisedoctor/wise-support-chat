@@ -449,3 +449,24 @@ At this checkpoint:
 The local Nginx-to-Chatwoot proxy test is now **Verified**. The remaining public-ingress gate is: prepare and validate the host configuration, authorise only required web ingress, coordinate DNS, issue a trusted certificate, and validate the canonical hostname over HTTPS before agent/channel acceptance testing.
 
 Do not describe the service as restored for users until trusted HTTPS and the business acceptance checks in Section 8 have passed.
+
+
+---
+
+## 15. AWS public HTTP ingress — externally verified (2026-12-18)
+
+The AWS recovery instance security group was updated to allow inbound TCP 80 and 443. An external Windows workstation then sent a HEAD request to the AWS public IP with Host header `support.wisehealth.in`.
+
+The response was `HTTP/1.1 200 OK` from Nginx 1.24 and included Chatwoot application response headers, asset preload links and a session cookie. This confirms the Internet-to-AWS-Nginx-to-Chatwoot path over HTTP.
+
+The canonical DNS record has **not** been changed: `support.wisehealth.in` still resolves to the former OCI address `140.245.237.47`; AWS recovery address is `13.232.143.4`.
+
+Recovery gate update:
+- AWS public HTTP ingress: **Verified**.
+- Nginx reverse proxy to Chatwoot: **Verified**.
+- Canonical DNS cutover: **Pending**.
+- Trusted HTTPS and browser login: **Pending**.
+
+The HEAD request's `Content-Length: 0` reflects the request method and is not interpreted as a blank page; response headers and the Chatwoot session cookie were present.
+
+Continue to keep PostgreSQL and Redis private on loopback. Public ingress is limited to web ports 80/443. No Telegram webhook or bot identity was changed. This remains an ingress milestone, not full business-service restoration.
