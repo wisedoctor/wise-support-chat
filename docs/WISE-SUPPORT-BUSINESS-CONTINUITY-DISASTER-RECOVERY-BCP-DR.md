@@ -551,3 +551,17 @@ The website inbox may be reused for the dedicated `wisehealth.in/support` page's
 The Telegram inbox shown is the rehearsal bot `@wise_chatwoot_poc_bot`; it is not the separate existing WISE Support bot `@wescura_support_bot`. Keep both identities and webhook ownership separate.
 
 The screenshot/UI inventory verifies that inbox configuration is visible after restoration; individual channel operation, widget behaviour, email delivery, Telegram E2E, attachments/object storage and live updates remain to be tested. DNS cutover remains pending.
+
+
+## 22. Website inbox settings inspected — 2026-12-18
+
+The restored `WISE Health™ Support` website inbox was inspected in the AWS Chatwoot UI. Its existing configuration shows:
+- Website domain `https://wisehealth.in`; widget colour `#3EDB3F`.
+- File picker, emoji picker and end-conversation control enabled.
+- Channel greeting enabled; email collection and conversation continuity via email enabled.
+- Messages after resolution enabled.
+- Identity validation requirement disabled.
+- Allowed Domains blank; the UI explicitly indicates that blank permits all domains and is not recommended for production.
+- The operator's agent presence is displayed as available.
+
+No settings were modified. Before rollout, restrict Allowed Domains to the exact approved embedding hostnames (including any patient/partner subdomains actually used). Do not enable identity validation until a trusted backend integration securely signs user identity tokens; the inbox secret must never be exposed to browser JavaScript. File-picker availability does not prove attachment storage or delivery; those remain acceptance tests. The visible available-agent state does not yet prove ActionCable presence or live assignment behaviour.
