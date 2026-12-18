@@ -37,7 +37,7 @@ Approved operating posture:
 | KMS key state at stop confirmation screen | Enabled |
 | Security group | `wise-recovery-ssh-only` |
 
-The public IPv4 above is the pre-stop address only. Unless an Elastic IP is explicitly associated, a stop/start cycle can result in a different public IPv4 address. Do not assume the old address will return.
+The public IPv4 above is the pre-stop address only. The EC2 Instances view after the stop shows no Public IPv4 DNS, Public IPv4 address, Elastic IP, or IPv6 address. Unless an Elastic IP is explicitly associated, a stop/start cycle can result in a different public IPv4 address. Do not assume the old address will return.
 
 ## 4. Cost behaviour
 
@@ -45,11 +45,11 @@ When an EC2 instance is in the **Stopped** state:
 
 - EC2 instance compute charges stop.
 - The attached EBS volume continues to incur storage charges.
-- Any associated Elastic IP / public IPv4 resource may continue to incur charges according to its allocation and AWS billing rules.
+- Any separately allocated Elastic IP or other billable associated resource may continue to incur charges according to its allocation and AWS billing rules.
 - The instance's data on EBS is retained.
 - The instance is not serving HTTP/HTTPS traffic while stopped.
 
-The AWS Stop instance confirmation dialog for this instance explicitly warned that associated resources continue to incur charges, including EBS volumes and Elastic IP addresses. Confirm the current billing details in AWS Cost Explorer or the EC2 billing documentation if a precise estimate is required.
+The AWS Stop instance confirmation dialog for this instance explicitly warned that associated resources continue to incur charges, including EBS volumes and Elastic IP addresses. The post-stop Instances view showed no Elastic IP value. Confirm current billing details in AWS Cost Explorer if a precise estimate is required.
 
 ## 5. Controlled stop procedure
 
@@ -141,7 +141,7 @@ A successful EC2 start or HTTP 200 response alone is not sufficient to claim ful
 
 ## 9. Rehearsal record
 
-### Initial stop preparation — 18 December 2026
+### Initial stop — 18 December 2026
 
 The AWS Console **Stop instance** confirmation dialog was reviewed for:
 
@@ -152,9 +152,28 @@ The AWS Console **Stop instance** confirmation dialog was reviewed for:
 - KMS key state: Enabled;
 - **Skip OS shutdown**: unchecked.
 
-The dialog warned that associated resources continue to incur charges, including EBS volumes and Elastic IP addresses. The graceful OS shutdown option was selected by default and is the intended choice.
+The dialog warned that associated resources continue to incur charges, including EBS volumes and Elastic IP addresses. The graceful OS shutdown option was left selected.
 
-**Execution status:** Pending confirmation from the EC2 Instances page that the instance state has changed to **Stopped**. The confirmation dialog screenshot is evidence of readiness to stop, not evidence that the stop operation completed.
+**Execution status: COMPLETED — verified in EC2 Instances view.**
+
+The user confirmed the instance now shows:
+
+| Field | Observed value |
+|---|---|
+| Instance state | **Stopped** |
+| Instance ID | `i-0d97a44ddec3719c0` |
+| Instance type | `t3.medium` |
+| Availability Zone | `ap-south-1b` |
+| Public IPv4 DNS | None shown |
+| Public IPv4 address | None shown |
+| Elastic IP | None shown |
+| IPv6 addresses | None shown |
+| Security group | `wise-recovery-ssh-only` |
+| Monitoring | Disabled |
+
+The EC2 status-check field shows a dash while stopped; this is expected and is not a failed health check. The user-provided console output did not include the exact stop time, so no precise stop timestamp is asserted here.
+
+The root EBS volume is expected to remain attached and billable while the instance is stopped; verify the volume's attachment/state in the EC2 Volumes view if needed. No DNS or Telegram configuration was changed.
 
 ### Restart rehearsal
 
