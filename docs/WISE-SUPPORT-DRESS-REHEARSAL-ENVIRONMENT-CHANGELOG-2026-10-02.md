@@ -1792,3 +1792,103 @@ The installed `ctr run` supports `--net-host` and `--with-ns`. No networking top
 5. Do not mix or change the two Telegram bot identities/webhooks during infrastructure recovery.
 6. Do not claim restoration until local HTTP, public HTTPS, login, database persistence, object-storage attachment access and required integration checks have been validated.
 7. Continue this log at each meaningful environment checkpoint. Keep functional smoke/E2E evidence distinct from environment setup facts.
+
+
+---
+
+# 46. AWS application-stack restoration and BCP/DR documentation — 2026-12-18
+
+This checkpoint supersedes the earlier in-progress networking and "WEB/WORKER not started" statements in Section 45. It records the verified AWS runtime after the database/cache network correction.
+
+## Business/architecture documentation
+
+Created the reusable BCP/DR reference:
+
+`docs/WISE-SUPPORT-BUSINESS-CONTINUITY-DISASTER-RECOVERY-BCP-DR.md`
+
+It documents:
+- the business purpose of WISE Support and the customer/support-representative experience;
+- the responsibilities of Nginx, Rails web, PostgreSQL, Redis, Sidekiq, OCI Object Storage, DNS and external channel providers;
+- channel-specific acceptance checks for website live chat, Telegram and email;
+- the AWS recovery baseline and explicit distinction between verified and pending capabilities;
+- continuity principles, RTO/RPO definitions, source preservation, security controls and rollback considerations;
+- a phased replacement-host runbook and the standardisation work required to make OCI lift-and-shift repeatable.
+
+The intended permanent compute target is an OCI Always Free-eligible 2 OCPU / 4 GB VM, subject to current region capacity and account/shape eligibility. The current AWS host is temporary.
+
+## PostgreSQL authentication and host networking
+
+The standalone containerd tasks originally had separate network namespaces. The recovery arrangement now uses host networking for the services, while binding both data services exclusively to loopback.
+
+PostgreSQL:
+- Working data directory: `/var/lib/wise-pg-recovery-test`.
+- A pre-change copy of `pg_hba.conf` was retained at `/var/lib/wise-pg-recovery-test/pg_hba.conf.pre-network-change`.
+- Both files retain UID:GID `999:70`, mode `0600`; original and backup checksums matched before the edit.
+- The two loopback TCP rules in `pg_hba.conf` were changed from `trust` to `scram-sha-256`; Unix-socket and replication rules were left unchanged.
+- `pg_hba_file_rules` reported zero syntax errors and `pg_reload_conf()` returned true.
+- PostgreSQL was stopped cleanly; `pg_controldata` reported cluster state `shut down` before restart.
+- Recreated with host networking and `listen_addresses=127.0.0.1`.
+- Verified ready at `127.0.0.1:5432`; host socket inspection showed only `127.0.0.1:5432`.
+- TCP SCRAM authentication succeeded for `chatwoot` / `chatwoot_production`; the query returned server address `127.0.0.1` and port `5432`.
+- Existing database password was not reset.
+
+Redis:
+- Working data directory: `/var/lib/wise-redis-recovery`.
+- Standalone `dump.rdb` checksum validation passed.
+- AOF manifest referenced `appendonly.aof.29.base.rdb` and `appendonly.aof.29.incr.aof`, sequence 29.
+- AOF base RDB checksum validation passed.
+- The incremental AOF checker required a writable file; validation was therefore performed on a disposable copy under `/var/lib/wise-redis-aof-check`. The recovered working and pristine copies were not used for this writable validation.
+- AOF checker reported the full 1,193,813-byte incremental file valid, with `diff=0`.
+- Redis was stopped and recreated with host networking, `--bind 127.0.0.1`, `--protected-mode yes`, and `--appendonly yes`.
+- Verified `PONG`; host socket inspection showed only `127.0.0.1:6379`.
+- `INFO persistence` reported loading complete, AOF enabled, last rewrite status `ok`, last write status `ok`, and no pending AOF fsync operations.
+- Redis has no configured `requirepass`; its protection on this host depends on loopback-only binding, protected mode and the SSH-only cloud security group. Do not relax these controls or expose port 6379.
+
+## Recovery environment configuration
+
+- Original `/etc/wise-chatwoot.env` remains unchanged, owner `root:root`, mode `0600`.
+- Created `/etc/wise-chatwoot-recovery.env`, owner `root:root`, mode `0600`.
+- Recovery-specific overrides only:
+  - `POSTGRES_HOST=127.0.0.1`
+  - `REDIS_URL=redis://127.0.0.1:6379`
+- Other application settings and secrets were copied from the original secured environment file; values were not printed or committed.
+- Original Docker service DNS names `wise-support-postgres` and `wise-support-redis` are not used in the AWS standalone containerd topology.
+
+## Chatwoot application processes
+
+Using the recovered immutable image `ghcr.io/wisedoctor/wise-support-chat:sha-fc11023` (same digest recorded in Section 45):
+
+- WEB task: `chatwoot-web-recovery`
+- WEB command: `bundle exec rails server -b 127.0.0.1 -p 3000`
+- WEB uses host networking and `/etc/wise-chatwoot-recovery.env`.
+- Host-local `curl` to `http://127.0.0.1:3000/` returned `HTTP/1.1 200 OK`.
+- WORKER task: `chatwoot-worker-recovery`
+- WORKER command: `bundle exec sidekiq -C config/sidekiq.yml`
+- WORKER uses the same image, host networking and recovery environment file.
+- Task inspection showed both WEB and WORKER running; process inspection showed Sidekiq 7.3.10 with configured 12-thread capacity.
+- The first attempt to run curl inside the Chatwoot image failed because curl is not installed there; host-side curl was used successfully instead.
+- Worker stdout/stderr are attached to containerd pipes. A full worker log/queue execution review is still pending; process existence alone is not proof that every background job succeeds.
+
+## Current AWS checkpoint after this work
+
+| Component | Verified state |
+|---|---|
+| PostgreSQL | Running; SCRAM TCP auth works; loopback-only 5432 |
+| Redis | Running; PONG; RDB/AOF validation passed; loopback-only 6379 |
+| Chatwoot WEB | Running; host-local HTTP 200 |
+| Sidekiq WORKER | Running; process inspected |
+| Original OCI source | Preserved read-only |
+| Pristine AWS data copies | Preserved separately |
+| AWS security group | SSH-only |
+| Nginx / trusted HTTPS | Not yet configured |
+| DNS cutover | Not performed |
+| Agent browser/login and inbox E2E | Pending |
+| Object-storage access and attachment E2E | Pending |
+| Website chat / Telegram / email E2E | Pending |
+| Backup automation, reboot recovery and monitoring | Pending |
+
+## Portability conclusion
+
+The AWS runtime is now functioning internally, but it is not yet a quick, automated OCI redeployment package. The current AWS implementation uses direct `ctr` commands and host-network namespace sharing. Before the next provider move, standardise and test a parameterised deployment bundle (preferably a documented Compose or equivalent service definition), secret provisioning, persistent paths/ownership, Nginx/TLS templates, firewall rules, health checks and backup/restore scripts on a clean OCI VM.
+
+Do not claim one-command lift-and-shift readiness until that clean-host rehearsal passes. Continue to keep environment facts here and reusable business/operational procedures in the BCP/DR document.
