@@ -1958,3 +1958,21 @@ Business significance: the AWS recovery host is now externally reachable over HT
 DNS remains unchanged and resolves `support.wisehealth.in` to the former OCI IP `140.245.237.47`. The next ingress phase must coordinate DNS and trusted certificate issuance. Do not claim user-facing restoration until the canonical hostname resolves to AWS and trusted HTTPS/browser validation succeeds.
 
 Security boundary: public TCP 80/443 are authorised at the AWS security group; PostgreSQL 5432 and Redis 6379 remain loopback-only and must not be opened. No Telegram bot/webhook changes were made.
+
+
+---
+
+# 49. AWS recovery — DNS authority and cutover strategy confirmed (2026-12-18)
+
+External DNS lookup from the operator workstation confirmed:
+- Authoritative nameservers for `wisehealth.in`: `ns1.vercel-dns.com` and `ns2.vercel-dns.com`.
+- Current `support.wisehealth.in` A resolution: `140.245.237.47` (former OCI host).
+- AWS recovery host public IPv4: `13.232.143.4`.
+
+Operational decision:
+- Manage the eventual hostname A-record change through Vercel DNS.
+- Do not change the A record yet.
+- Prefer DNS-01 domain validation for the trusted TLS certificate so AWS HTTPS can be configured and tested while the canonical hostname continues resolving to OCI.
+- After certificate installation and AWS HTTPS validation, coordinate the A-record cutover to `13.232.143.4`.
+
+This sequence reduces the risk of directing users to the recovery host before trusted HTTPS is ready. The DNS record and public user traffic remain on OCI at this checkpoint. No DNS records, certificates or Telegram webhooks were changed by this lookup.
