@@ -421,3 +421,31 @@ Review this document after every material infrastructure change, every restore r
 ---
 
 **Current conclusion (2026-12-18):** The AWS recovery host has a running Chatwoot application foundation (PostgreSQL, Redis, Rails web and Sidekiq). Local HTTP and database authentication are verified. Public ingress, object storage, browser/agent workflows, channel E2E, backup automation and clean-host redeployment remain outstanding. This is a recovery checkpoint, not a production-readiness sign-off.
+
+
+---
+
+## 14. AWS recovery ingress checkpoint — 2026-12-18
+
+A public-ingress preparation milestone has been completed on the AWS recovery host:
+
+- Nginx 1.24 is installed, enabled and running under systemd.
+- A dedicated `support.wisehealth.in` HTTP virtual host proxies to Chatwoot at `127.0.0.1:3000`.
+- WebSocket upgrade handling and forwarded request headers are configured.
+- Nginx configuration validation passed.
+- A host-local request through Nginx returned Chatwoot's actual application response (`HTTP 200 OK`), including application assets and session cookie.
+
+This proves the local reverse-proxy path only. It does **not** yet prove public reachability, trusted HTTPS, browser login, ActionCable/WebSocket operation, object-storage access, attachment handling or customer-channel E2E.
+
+At this checkpoint:
+- Canonical DNS still points to the former OCI address `140.245.237.47`; AWS recovery host public address is `13.232.143.4`.
+- AWS security-group ingress remains SSH-only; public TCP 80/443 have not been opened.
+- TLS issuance and DNS cutover are deliberately deferred until the AWS ingress configuration is ready.
+- PostgreSQL and Redis remain bound to loopback only; never expose TCP 5432 or 6379 publicly.
+- No Telegram webhook or bot configuration has been changed.
+
+### Updated recovery gate
+
+The local Nginx-to-Chatwoot proxy test is now **Verified**. The remaining public-ingress gate is: prepare and validate the host configuration, authorise only required web ingress, coordinate DNS, issue a trusted certificate, and validate the canonical hostname over HTTPS before agent/channel acceptance testing.
+
+Do not describe the service as restored for users until trusted HTTPS and the business acceptance checks in Section 8 have passed.
