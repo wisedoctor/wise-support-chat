@@ -487,3 +487,23 @@ To avoid directing canonical-hostname users to AWS before HTTPS is ready, the pl
 4. Validate DNS propagation, canonical HTTPS, browser login and business workflows.
 
 This is a planned sequence, not yet executed. No DNS record or Telegram webhook was changed at this checkpoint.
+
+
+## 17. AWS trusted HTTPS ingress verified — 2026-12-18
+
+The AWS recovery host now has a Let's Encrypt certificate for `support.wisehealth.in`, obtained using a manual DNS-01 challenge through Vercel DNS. The certificate and private key are stored at:
+
+- `/etc/letsencrypt/live/support.wisehealth.in/fullchain.pem`
+- `/etc/letsencrypt/live/support.wisehealth.in/privkey.pem`
+
+The certificate was reported to expire on 2027-03-18. Certbot explicitly warned that manual DNS certificates are not automatically renewed without an authentication hook; renewal automation/procedure remains an outstanding operational requirement.
+
+Nginx now has an HTTPS virtual host on TCP 443 while retaining HTTP on TCP 80. Configuration validation passed, Nginx reloaded, and an external Windows curl test used `--resolve support.wisehealth.in:443:13.232.143.4` to reach AWS directly while preserving the canonical TLS hostname. The request completed without a Schannel trust/hostname error and returned `HTTP 200 OK` with Chatwoot application headers and a session cookie.
+
+Status interpretation:
+- AWS direct HTTPS ingress and reverse proxy: **Verified**.
+- Public canonical DNS cutover: **Pending**; the A record still points to OCI `140.245.237.47`, while AWS is `13.232.143.4`.
+- Browser sign-in, ActionCable/WebSocket, inbox workflows, object-storage and attachment read/write, Telegram/email E2E, reboot recovery, independent backups and monitoring: **Pending**.
+- Telegram bot identities and webhook ownership remain unchanged.
+
+Do not treat the service as restored for users or production-ready until the remaining business acceptance checks in Section 8 pass. Establish certificate renewal before 2027-03-18.
