@@ -516,3 +516,12 @@ An external Windows workstation sent a normal GET request to `https://support.wi
 The response was `HTTP/1.1 200 OK`, with `Content-Type: text/html; charset=utf-8`, `Content-Length: 10502`, Chatwoot dashboard asset preload links, a session cookie and Rails request/runtime headers. This confirms that the AWS HTTPS reverse-proxy path served a non-empty Chatwoot HTML response using the trusted canonical hostname.
 
 This does not yet verify interactive browser login, JavaScript asset loading, ActionCable/WebSocket, agent workflows, object storage/attachments or channel E2E. Canonical DNS still points to OCI `140.245.237.47`; DNS cutover remains pending and no Telegram webhook has been changed.
+
+
+## 19. AWS Chatwoot login page reached in browser — 2026-12-18
+
+Browser validation was performed from the operator's Windows workstation using a temporary local hosts-file entry mapping `support.wisehealth.in` to AWS `13.232.143.4`. After flushing the local DNS resolver cache, Chrome opened `https://support.wisehealth.in` and displayed the Chatwoot login screen without a reported certificate/security warning.
+
+This verifies browser-level access to the AWS Chatwoot login page over the canonical hostname and trusted HTTPS. It does not yet prove successful agent authentication or post-login workflows.
+
+The hosts-file change is local only. Public Vercel DNS remains pointed at OCI `140.245.237.47`; public cutover is pending. No Telegram bot identity or webhook ownership was changed. Continue with controlled agent login and functional acceptance before any DNS change.
