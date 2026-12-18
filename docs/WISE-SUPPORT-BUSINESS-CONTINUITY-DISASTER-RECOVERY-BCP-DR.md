@@ -507,3 +507,12 @@ Status interpretation:
 - Telegram bot identities and webhook ownership remain unchanged.
 
 Do not treat the service as restored for users or production-ready until the remaining business acceptance checks in Section 8 pass. Establish certificate renewal before 2027-03-18.
+
+
+## 18. AWS HTTPS full-page GET response verified — 2026-12-18
+
+An external Windows workstation sent a normal GET request to `https://support.wisehealth.in/` while using curl's `--resolve` option to direct the connection to AWS `13.232.143.4`. Public DNS was therefore bypassed for this test and remained unchanged.
+
+The response was `HTTP/1.1 200 OK`, with `Content-Type: text/html; charset=utf-8`, `Content-Length: 10502`, Chatwoot dashboard asset preload links, a session cookie and Rails request/runtime headers. This confirms that the AWS HTTPS reverse-proxy path served a non-empty Chatwoot HTML response using the trusted canonical hostname.
+
+This does not yet verify interactive browser login, JavaScript asset loading, ActionCable/WebSocket, agent workflows, object storage/attachments or channel E2E. Canonical DNS still points to OCI `140.245.237.47`; DNS cutover remains pending and no Telegram webhook has been changed.
