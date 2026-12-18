@@ -1996,3 +1996,20 @@ Important limitations and remaining work:
 - Certificate issuance used Certbot manual DNS mode; automatic renewal is not configured. A renewal procedure or DNS-provider automation must be established before expiry.
 - Direct AWS HTTPS ingress is verified; canonical DNS cutover, browser login, ActionCable/WebSocket E2E, object-storage/attachment checks, channel E2E, reboot persistence, backup and monitoring checks remain pending.
 - No Telegram bot or webhook configuration was changed.
+
+
+## 51. AWS HTTPS full-page GET response verified — 2026-12-18
+
+A second external Windows workstation test used a normal GET request (not HEAD) while explicitly resolving `support.wisehealth.in:443` to AWS `13.232.143.4`. The request used the trusted hostname and certificate and discarded the response body locally while retaining response headers.
+
+Observed:
+- `HTTP/1.1 200 OK`
+- `Content-Type: text/html; charset=utf-8`
+- `Content-Length: 10502`
+- Chatwoot dashboard asset preload links
+- Chatwoot session cookie
+- Rails request ID and runtime headers
+
+This confirms that AWS Nginx and the Chatwoot Rails application served a non-empty HTML response over trusted HTTPS. This is stronger evidence than the preceding HEAD-only test, but it does not yet establish interactive browser login, JavaScript asset loading, ActionCable/WebSocket, agent workflows or channel E2E.
+
+Canonical DNS remains pointed at OCI `140.245.237.47`; no DNS cutover or Telegram webhook change has been made.
