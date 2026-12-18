@@ -2088,3 +2088,11 @@ No pre-chat form changes were made during inspection.
 Design note: the existing standard pre-chat fields can collect basic contact information, but do not by themselves distinguish patient from partner. Prefer passing a trusted source/persona marker from the relevant first-party page using supported Chatwoot widget custom attributes or separate page-specific widget configuration, then verify that the attribute appears on the conversation. Do not assume a visitor-supplied free-text value is authenticated identity. Keep the existing widget token public; never expose the separate identity-validation secret.
 
 The operator's intended support entry points are the dedicated patient and partner support experiences under the WISE Health website. Confirm the exact hostnames used by both before treating the Allowed Domains restriction as complete; an apex-domain entry may not automatically cover distinct subdomains in every configuration.
+
+## 57. Widget preview limitation and patient-portal workstream boundary — 2026-12-18
+
+The operator confirmed that the Chatwoot inbox Settings-page Preview is a static/mock preview: clicking its "Start Conversation" control does not launch an interactive conversation. It must not be treated as an end-to-end widget test. Functional widget validation requires embedding the SDK in a real page served from an allowed origin and testing the browser-to-Chatwoot conversation path.
+
+The operator requested that the low-level Chatwoot widget configuration investigation stop for now. Preserve the inspected configuration and recovery evidence in this changelog and the BCP/DR record; do not continue changing inbox settings or attempting to make the Settings preview interactive.
+
+The active product work returns to the WISE Health patient portal. The core portal owns patient-facing navigation and the Help & Support journey; Chatwoot remains a support provider/backend integration, not the identity of the patient-facing experience. Keep support integration as a placeholder/hook until the patient-portal journey is ready for the separately sequenced real widget integration. The established public Help & Support route is `/support`; do not conflate it with the staff Chatwoot portal hostname `support.wisehealth.in`.
