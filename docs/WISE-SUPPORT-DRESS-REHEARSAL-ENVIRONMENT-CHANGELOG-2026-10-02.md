@@ -2031,3 +2031,17 @@ The existing Chatwoot user identities were inspected read-only through the runni
 The operator confirmed that the portal loaded with the old data intact. This is the first successful agent authentication against the restored AWS application and confirms that the restored database, existing user identity and preserved application authentication/session configuration are working together.
 
 This is a major business-acceptance milestone, but it is not full service restoration. Continue validating account/inbox visibility, conversation history and message contents, assignment, ActionCable/WebSocket updates, website live chat, attachments/object storage and each messaging channel separately. Public DNS still points to OCI `140.245.237.47`; the AWS browser test used a local Windows hosts-file override to `13.232.143.4`. Do not remove that override until the AWS validation sequence is complete. No Telegram bot or webhook configuration was changed.
+
+
+## 54. Restored inbox inventory and website-chat reuse opportunity — 2026-12-18
+
+The operator inspected Chatwoot Settings → Inboxes in the AWS-recovered browser session. The UI displayed all three existing inboxes:
+- `WISE Health Email Support` — Email, `wisehealth.ops@gmail.com`.
+- `WISE Health™ Support` — Website, configured for `https://wisehealth.in`.
+- `Wise_chatwoot_poc_bot` — Telegram, `@wise_chatwoot_poc_bot`.
+
+The operator confirmed that the previous information/data is intact. The website inbox is a candidate for embedding on the dedicated `wisehealth.in/support` page, including patient and partner support experiences. Reusing this inbox would provide a common support queue; the page/persona should be captured through a clear pre-chat prompt or conversation custom attribute so agents can distinguish patient vs partner context. If separate routing, access, SLAs or reporting are required, evaluate separate website inboxes rather than assuming one shared inbox provides isolation.
+
+Important bot distinction: the Telegram inbox visible here is the rehearsal bot `@wise_chatwoot_poc_bot`, not the existing WISE Support bot `@wescura_support_bot`. Do not mix their tokens, inboxes or webhook ownership.
+
+This inventory confirms UI visibility, not yet functional acceptance of each channel. Continue with conversation/message history inspection, live updates, website widget validation, email and Telegram channel tests, attachments and object storage. Public DNS remains pointed at OCI; the AWS browser session uses a local hosts-file override.
